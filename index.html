@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devlynix | The Developer Execution Platform</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons (For modern tech look) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgDark: '#070707',
+                        surface: '#121212',
+                        surfaceLight: '#1E1E1E',
+                        primary: '#C6FF00',
+                        textMain: '#F3F4F6',
+                        textMuted: '#9CA3AF',
+                        borderSubtle: '#262626'
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Dark Theme setup */
+        body {
+            background-color: #070707;
+            color: #F3F4F6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(198, 255, 0, 0.03), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(198, 255, 0, 0.04), transparent 25%);
+        }
+
+        /* Noise Texture for Premium SaaS Feel */
+        .noise-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 50; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Scroll Reveal Utility */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Grid Background Pattern */
+        .grid-pattern {
+            background-size: 50px 50px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: linear-gradient(to bottom, black 20%, transparent 80%);
+            -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent 80%);
+        }
+
+        /* Glowing Border Buttons */
+        .btn-glow {
+            position: relative;
+            background: #070707;
+        }
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #C6FF00, transparent, #C6FF00);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .btn-glow:hover::before {
+            opacity: 1;
+            animation: rotateGlow 2s linear infinite;
+        }
+
+        /* Terminal Typing Cursor */
+        .cursor::after {
+            content: '█';
+            animation: blink 1s step-start infinite;
+            color: #C6FF00;
+            margin-left: 4px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Bento Box Hover Effects */
+        .bento-card {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(198, 255, 0, 0.3);
+            box-shadow: 0 10px 40px -10px rgba(198, 255, 0, 0.1);
+        }
+        
+        /* Hide scrollbar for tabs */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="selection:bg-primary selection:text-black antialiased">
+    
+    <!-- Premium Noise Overlay -->
+    <div class="noise-bg"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-bgDark/70 backdrop-blur-xl border-b border-white/5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="https://i.ibb.co/HDHsqdqL/1000100954.png" alt="Devlynix" class="w-8 h-8 object-contain">
+                <span class="font-bold text-lg tracking-tight text-white">Devlynix</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#philosophy" class="text-sm font-medium text-textMuted hover:text-white transition-colors">Philosophy</a>
+                <a href="#features" class="text-sm font-medium text-textMuted hover:text-white transition-colors">Features</a>
+                <a href="#action" class="text-sm font-medium text-textMuted hover:text-white transition-colors">How it works</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="https://github.com/yashharfode" target="_blank" class="text-textMuted hover:text-primary transition-colors">
+                    <i class="ph ph-github-logo text-xl"></i>
+                </a>
+                <a href="https://whatsapp.com/channel/0029VbCzGzaJpe8chzjL0w1F" target="_blank" 
+                   class="hidden md:inline-flex items-center justify-center px-5 py-2 rounded-md bg-white text-black font-semibold text-sm hover:bg-primary transition-colors duration-300">
+                    Join Community
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. HERO SECTION (Product Launch Vibe) -->
+    <section class="relative min-h-[90vh] flex items-center pt-24 pb-12 overflow-hidden">
+        <div class="absolute inset-0 grid-pattern z-0 pointer-events-none"></div>
+        
+        <!-- Center Glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-primary/10 rounded-[100%] blur-[120px] pointer-events-none z-0"></div>
+
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10 w-full">
+            
+            <!-- Hero Content -->
+            <div class="reveal">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-xs font-mono text-primary mb-6 backdrop-blur-sm">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                    </span>
+                    Devlynix 2.0 is Live
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-bold tracking-tighter leading-[1.05] text-white mb-6">
+                    Stop watching. <br>
+                    Start <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-green-400">executing.</span>
+                </h1>
+                
+                <p class="text-lg text-textMuted max-w-lg mb-8 leading-relaxed font-light">
+                    Tutorial hell se bahar niklo. Devlynix ek premium developer community hai jo real-world architectures, execution, aur actual shipping par focus karti hai.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="https://whatsapp.com/channel/0029VbCzGzaJpe8chzjL0w1F" target="_blank" 
+                       class="group relative inline-flex justify-center items-center gap-2 px-8 py-4 rounded-lg bg-primary text-black font-semibold text-lg hover:scale-[1.02] transition-all duration-300 shadow-[0_0_20px_rgba(198,255,0,0.2)] hover:shadow-[0_0_40px_rgba(198,255,0,0.4)]">
+                        Start Building Now
+                        <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                    <a href="#terminal-demo" 
+                       class="btn-glow inline-flex justify-center items-center gap-2 px-8 py-4 rounded-lg border border-borderSubtle text-white font-medium hover:text-primary transition-colors duration-300">
+                        <i class="ph ph-terminal-window"></i> View Demo
+                    </a>
+                </div>
+                
+                <div class="mt-10 flex items-center gap-4 text-sm text-textMuted">
+                    <div class="flex -space-x-2">
+                        <img class="w-8 h-8 rounded-full border-2 border-bgDark" src="https://i.pravatar.cc/100?img=1" alt="User">
+                        <img class="w-8 h-8 rounded-full border-2 border-bgDark" src="https://i.pravatar.cc/100?img=2" alt="User">
+                        <img class="w-8 h-8 rounded-full border-2 border-bgDark" src="https://i.pravatar.cc/100?img=3" alt="User">
+                    </div>
+                    <p>Join <span class="text-white font-semibold">1000+</span> serious builders.</p>
+                </div>
+            </div>
+
+            <!-- Hero Visual (Interactive Mock Terminal) -->
+            <div class="relative w-full max-w-lg mx-auto lg:ml-auto reveal delay-200" id="terminal-demo">
+                <!-- Terminal Window -->
+                <div class="bg-[#0c0c0c] rounded-xl border border-white/10 shadow-2xl overflow-hidden backdrop-blur-xl relative z-10 transform transition-transform hover:scale-[1.01] duration-500">
+                    <!-- Mac OS style header -->
+                    <div class="flex items-center px-4 py-3 bg-[#161616] border-b border-white/5">
+                        <div class="flex gap-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                        </div>
+                        <div class="mx-auto text-xs font-mono text-textMuted flex items-center gap-1">
+                            <i class="ph ph-folder"></i> devlynix-project
+                        </div>
+                    </div>
+                    <!-- Terminal Body -->
+                    <div class="p-6 font-mono text-sm leading-relaxed h-[320px] overflow-hidden relative">
+                        <div id="typewriter" class="text-textMuted">
+                            <!-- JS will inject typing effect here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Decorative Elements around terminal -->
+                <div class="absolute -top-6 -right-6 w-32 h-32 bg-primary/20 blur-[50px] rounded-full"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-500/10 blur-[60px] rounded-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Infinite Marquee (Social Proof & Vibe) -->
+    <div class="w-full bg-primary/10 border-y border-primary/20 py-4 overflow-hidden flex whitespace-nowrap">
+        <div class="animate-marquee flex items-center gap-8 text-primary font-mono text-sm uppercase tracking-widest font-semibold">
+            <span>• No Tutorial Hell</span>
+            <span>• Build Scaleable Apps</span>
+            <span>• Master System Design</span>
+            <span>• Ship Real Products</span>
+            <span>• Devlynix Community</span>
+            <span>• No Tutorial Hell</span>
+            <span>• Build Scaleable Apps</span>
+            <span>• Master System Design</span>
+            <span>• Ship Real Products</span>
+            <span>• Devlynix Community</span>
+            <span>• No Tutorial Hell</span>
+            <span>• Build Scaleable Apps</span>
+            <span>• Master System Design</span>
+            <span>• Ship Real Products</span>
+            <span>• Devlynix Community</span>
+        </div>
+    </div>
+
+    <!-- 3. BENTO GRID FEATURES (What is Devlynix) -->
+    <section id="features" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-16 reveal">
+                <h2 class="text-primary font-mono text-sm uppercase tracking-widest mb-3">The Blueprint</h2>
+                <h3 class="text-4xl md:text-5xl font-bold text-white tracking-tight">Everything you need to <br> become a 10x Builder.</h3>
+            </div>
+
+            <!-- Bento Grid Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px]">
+                
+                <!-- Card 1 (Large 2 spans) -->
+                <div class="bento-card md:col-span-2 bg-surface border border-borderSubtle rounded-3xl p-8 relative overflow-hidden group reveal">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] group-hover:bg-primary/10 transition-colors"></div>
+                    <div class="relative z-10 h-full flex flex-col justify-between">
+                        <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-4 text-white">
+                            <i class="ph ph-rocket-launch text-2xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-2xl font-bold text-white mb-2">Escape Tutorial Hell</h4>
+                            <p class="text-textMuted">Endless videos dekhna band karein. Hum aapko production-ready projects scratch se build karna sikhate hain. Real repos, real deployments.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bento-card bg-surface border border-borderSubtle rounded-3xl p-8 relative overflow-hidden group reveal delay-100">
+                    <div class="relative z-10 h-full flex flex-col justify-between">
+                        <div class="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 text-primary">
+                            <i class="ph ph-tree-structure text-2xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold text-white mb-2">System Design</h4>
+                            <p class="text-sm text-textMuted">Scalable architectures design karna seekhein. Sirf code nahi, systems banana seekhein.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bento-card bg-surface border border-borderSubtle rounded-3xl p-8 relative overflow-hidden group reveal delay-200">
+                    <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==')] opacity-50 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative z-10 h-full flex flex-col justify-between">
+                        <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-4 text-white">
+                            <i class="ph ph-users-three text-2xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-bold text-white mb-2">Elite Community</h4>
+                            <p class="text-sm text-textMuted">Top tier developers ke sath network karein, code review karein aur ek dusre ke sath grow karein.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 (Large Horizontal) -->
+                <div class="bento-card md:col-span-2 bg-surface border border-borderSubtle rounded-3xl p-8 relative overflow-hidden group reveal delay-300">
+                    <div class="absolute right-0 bottom-0 p-6 flex gap-4 opacity-50 group-hover:opacity-100 transition-opacity">
+                        <!-- Floating Tech Icons -->
+                        <div class="w-10 h-10 rounded-full bg-[#3178C6]/20 flex items-center justify-center text-[#3178C6] animate-pulse-slow"><i class="ph-fill ph-file-ts"></i></div>
+                        <div class="w-10 h-10 rounded-full bg-[#61DAFB]/20 flex items-center justify-center text-[#61DAFB] animate-pulse-slow" style="animation-delay: 1s;"><i class="ph-fill ph-atom"></i></div>
+                        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white animate-pulse-slow" style="animation-delay: 2s;"><i class="ph-fill ph-git-branch"></i></div>
+                    </div>
+                    <div class="relative z-10 h-full flex flex-col justify-center w-2/3">
+                        <h4 class="text-2xl font-bold text-white mb-2">Modern Tech Stack</h4>
+                        <p class="text-textMuted">MERN, Next.js, TypeScript, aur cloud integrations. Industry standards ke hisaab se modern tools par mastery hasil karein.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. INTERACTIVE TABS (How it works) -->
+    <section id="action" class="py-24 border-y border-white/5 bg-[#0a0a0a]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-3xl md:text-5xl font-bold text-white tracking-tight mb-4">We do things differently.</h2>
+                <p class="text-textMuted max-w-2xl mx-auto">Theory ko practically apply karna seekhiye. Yeh hai hamara execution model.</p>
+            </div>
+
+            <!-- Custom Interactive Component -->
+            <div class="flex flex-col lg:flex-row gap-12 items-center reveal">
+                
+                <!-- Left: Tab Controls -->
+                <div class="w-full lg:w-1/3 flex flex-col gap-2">
+                    <button class="tab-btn active text-left px-6 py-5 rounded-2xl border border-borderSubtle bg-surface transition-all duration-300 hover:border-white/20" onclick="switchTab(1)">
+                        <h4 class="text-lg font-bold text-white mb-1">1. Ideation & Planning</h4>
+                        <p class="text-sm text-textMuted">Features define karna aur DB schema design karna.</p>
+                    </button>
+                    <button class="tab-btn text-left px-6 py-5 rounded-2xl border border-transparent hover:bg-surface/50 transition-all duration-300" onclick="switchTab(2)">
+                        <h4 class="text-lg font-bold text-white mb-1">2. Core Development</h4>
+                        <p class="text-sm text-textMuted">Clean code likhna aur APIs build karna.</p>
+                    </button>
+                    <button class="tab-btn text-left px-6 py-5 rounded-2xl border border-transparent hover:bg-surface/50 transition-all duration-300" onclick="switchTab(3)">
+                        <h4 class="text-lg font-bold text-white mb-1">3. Ship to Production</h4>
+                        <p class="text-sm text-textMuted">Vercel/AWS par deploy karna aur scale karna.</p>
+                    </button>
+                </div>
+
+                <!-- Right: Tab Content (Code Block UI) -->
+                <div class="w-full lg:w-2/3 bg-surfaceLight rounded-2xl border border-borderSubtle p-2 shadow-2xl relative min-h-[350px]">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5 rounded-2xl pointer-events-none"></div>
+                    
+                    <!-- Content 1 -->
+                    <div id="tab-1" class="tab-content p-8 h-full flex flex-col justify-center animate-fade-in">
+                        <i class="ph ph-pen-nib text-5xl text-primary mb-6"></i>
+                        <h3 class="text-2xl font-bold text-white mb-3">Design The Blueprint</h3>
+                        <p class="text-textMuted leading-relaxed mb-6">Hum seedha code nahi karte. Pahle hum architecture samajhte hain. Excalidraw par systems design karte hain, database relations banate hain, aur APIs ka flow plan karte hain.</p>
+                        <div class="bg-black/50 p-4 rounded-lg border border-white/5 font-mono text-sm text-blue-300">
+                            > schema.prisma<br>
+                            <span class="text-purple-400">model</span> User {<br>
+                            &nbsp;&nbsp;id&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;&nbsp;<span class="text-yellow-300">@id @default(uuid())</span><br>
+                            &nbsp;&nbsp;role&nbsp;&nbsp;&nbsp;&nbsp;Role&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-yellow-300">@default(BUILDER)</span><br>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Content 2 (Hidden by default) -->
+                    <div id="tab-2" class="tab-content hidden p-8 h-full flex flex-col justify-center">
+                        <i class="ph ph-code-block text-5xl text-primary mb-6"></i>
+                        <h3 class="text-2xl font-bold text-white mb-3">Write Clean Code</h3>
+                        <p class="text-textMuted leading-relaxed mb-6">Best industry practices ka use karke modular aur maintainable code likhna. React/Next.js frontend ko robust Node.js backend se connect karna.</p>
+                        <div class="bg-black/50 p-4 rounded-lg border border-white/5 font-mono text-sm">
+                            <span class="text-primary">const</span> executeProject = <span class="text-purple-400">async</span> () => {<br>
+                            &nbsp;&nbsp;<span class="text-primary">await</span> Database.connect();<br>
+                            &nbsp;&nbsp;<span class="text-primary">return</span> <span class="text-green-300">"Production Ready"</span>;<br>
+                            };
+                        </div>
+                    </div>
+
+                    <!-- Content 3 (Hidden by default) -->
+                    <div id="tab-3" class="tab-content hidden p-8 h-full flex flex-col justify-center">
+                        <i class="ph ph-rocket text-5xl text-primary mb-6"></i>
+                        <h3 class="text-2xl font-bold text-white mb-3">Deploy & Scale</h3>
+                        <p class="text-textMuted leading-relaxed mb-6">Project ko local machine se nikal kar duniye ke saamne lana. CI/CD pipelines setup karna aur performance metrics analyze karna.</p>
+                        <div class="bg-black/50 p-4 rounded-lg border border-white/5 font-mono text-sm text-textMuted">
+                            $ git push origin main<br>
+                            <span class="text-green-400">✔</span> Building optimized production build...<br>
+                            <span class="text-green-400">✔</span> Deployed to production network.<br>
+                            <span class="text-white">🔗 https://your-startup.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. FOUNDER / BRAND STORY SECTION -->
+    <section class="py-32 relative">
+        <div class="max-w-6xl mx-auto px-6 reveal">
+            <div class="relative bg-gradient-to-br from-surface to-bgDark border border-borderSubtle rounded-[2rem] overflow-hidden p-8 md:p-16 flex flex-col md:flex-row gap-12 items-center">
+                
+                <!-- Background decorative ring -->
+                <div class="absolute -right-20 -top-20 w-64 h-64 border border-white/5 rounded-full"></div>
+                <div class="absolute -right-40 -top-40 w-96 h-96 border border-white/5 rounded-full"></div>
+
+                <div class="relative w-48 h-48 md:w-64 md:h-64 flex-shrink-0">
+                    <div class="absolute inset-0 bg-primary/20 blur-2xl rounded-full"></div>
+                    <img src="https://i.ibb.co/hxr0XGhN/file-000000003198720b8544d8d034eb48d8.png" alt="Yash Harfode" 
+                         class="relative z-10 w-full h-full object-cover rounded-2xl grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl border border-white/10">
+                </div>
+
+                <div class="relative z-10">
+                    <div class="text-primary font-mono text-sm uppercase tracking-widest mb-2">The Founder</div>
+                    <h3 class="text-3xl md:text-4xl font-bold text-white mb-6">Built by Yash Harfode. <br> <span class="text-textMuted">For serious developers.</span></h3>
+                    <p class="text-lg text-textMuted leading-relaxed mb-8">
+                        "Main dekhta tha developers saalon tak tutorials mein fanse rehte hain par ek khud ka project nahi bana paate. Devlynix ko isiliye banaya taaki hum noise cut karein aur execution par focus karein. Yahan hum sirf baat nahi karte, hum build karte hain."
+                    </p>
+                    
+                    <div class="flex items-center gap-6">
+                        <a href="https://yashharfode.netlify.app" target="_blank" class="group flex items-center gap-2 text-white font-semibold hover:text-primary transition-colors">
+                            View Portfolio <i class="ph-bold ph-arrow-up-right group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                        </a>
+                        <a href="https://linkedin.com/in/yashharfode" target="_blank" class="text-textMuted hover:text-white transition-colors">
+                            <i class="ph-fill ph-linkedin-logo text-2xl"></i>
+                        </a>
+                        <a href="https://github.com/yashharfode" target="_blank" class="text-textMuted hover:text-white transition-colors">
+                            <i class="ph-fill ph-github-logo text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. MASSIVE FINAL CTA -->
+    <section class="py-32 relative overflow-hidden border-t border-white/5">
+        <div class="absolute inset-0 grid-pattern z-0 opacity-50"></div>
+        <!-- Massive bottom glow -->
+        <div class="absolute -bottom-1/2 left-1/2 -translate-x-1/2 w-full max-w-4xl h-full bg-primary/10 blur-[150px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 reveal">
+            <div class="flex justify-center mb-6">
+                <img src="https://i.ibb.co/HDHsqdqL/1000100954.png" alt="Devlynix Logo" class="w-16 h-16 drop-shadow-[0_0_15px_rgba(198,255,0,0.5)]">
+            </div>
+            <h2 class="text-5xl md:text-7xl font-bold text-white tracking-tight mb-8">
+                Ready to ship?
+            </h2>
+            <p class="text-xl text-textMuted mb-12 max-w-2xl mx-auto font-light">
+                Devlynix community join karein aur top 1% developers ka hissa banein. Koi spam nahi, sirf high-quality engineering.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-5">
+                <a href="https://whatsapp.com/channel/0029VbCzGzaJpe8chzjL0w1F" target="_blank" 
+                   class="group w-full sm:w-auto inline-flex justify-center items-center gap-3 px-10 py-5 rounded-xl bg-white text-black font-bold text-lg hover:bg-primary transition-all duration-300 shadow-xl">
+                    <i class="ph-fill ph-whatsapp-logo text-2xl group-hover:scale-110 transition-transform"></i>
+                    Join WhatsApp
+                </a>
+                <a href="https://www.linkedin.com/company/devlynix/" target="_blank" 
+                   class="group w-full sm:w-auto inline-flex justify-center items-center gap-3 px-10 py-5 rounded-xl border border-white/20 text-white font-bold text-lg hover:bg-white/5 transition-all duration-300">
+                    <i class="ph-fill ph-linkedin-logo text-2xl text-blue-400 group-hover:scale-110 transition-transform"></i>
+                    Follow LinkedIn
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. ELITE FOOTER -->
+    <footer class="bg-black pt-16 pb-8 border-t border-borderSubtle">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <img src="https://i.ibb.co/HDHsqdqL/1000100954.png" alt="Devlynix" class="w-6 h-6 grayscale opacity-80">
+                        <span class="font-bold text-xl text-white">Devlynix</span>
+                    </div>
+                    <p class="text-textMuted text-sm max-w-sm mb-6 leading-relaxed">
+                        A developer-first community focused on real building, not just theory. Build. Ship. Repeat.
+                    </p>
+                    <a href="mailto:yashharfode@gmail.com" class="text-sm font-medium text-white hover:text-primary transition-colors flex items-center gap-2 w-fit">
+                        <i class="ph-bold ph-envelope"></i> yashharfode@gmail.com
+                    </a>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Platform</h4>
+                    <ul class="space-y-3 text-sm text-textMuted">
+                        <li><a href="#features" class="hover:text-primary transition-colors">Features</a></li>
+                        <li><a href="#action" class="hover:text-primary transition-colors">How it works</a></li>
+                        <li><a href="https://yashharfode.netlify.app" target="_blank" class="hover:text-primary transition-colors">Founder Portfolio</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Socials</h4>
+                    <ul class="space-y-3 text-sm text-textMuted">
+                        <li><a href="https://www.linkedin.com/company/devlynix/" target="_blank" class="hover:text-primary transition-colors flex items-center gap-2"><i class="ph-fill ph-linkedin-logo"></i> LinkedIn</a></li>
+                        <li><a href="https://whatsapp.com/channel/0029VbCzGzaJpe8chzjL0w1F" target="_blank" class="hover:text-primary transition-colors flex items-center gap-2"><i class="ph-fill ph-whatsapp-logo"></i> WhatsApp</a></li>
+                        <li><a href="https://github.com/yashharfode" target="_blank" class="hover:text-primary transition-colors flex items-center gap-2"><i class="ph-fill ph-github-logo"></i> GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 text-xs text-textMuted">
+                <p>&copy; 2026 Devlynix. All rights reserved.</p>
+                <div class="flex items-center gap-2 mt-4 md:mt-0">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    Systems Operational
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVITY SCRIPTS -->
+    <script>
+        // 1. Scroll Reveal Logic
+        const observerOptions = { root: null, rootMargin: '0px 0px -50px 0px', threshold: 0.1 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 2. Navbar Blur on Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-lg', 'bg-bgDark/90');
+                nav.classList.remove('bg-bgDark/70');
+            } else {
+                nav.classList.remove('shadow-lg', 'bg-bgDark/90');
+                nav.classList.add('bg-bgDark/70');
+            }
+        });
+
+        // 3. Custom Tab Switching Logic
+        function switchTab(tabId) {
+            // Reset all buttons
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(btn => {
+                btn.classList.remove('active', 'border-borderSubtle', 'bg-surface');
+                btn.classList.add('border-transparent');
+            });
+            
+            // Set active button
+            const activeBtn = btns[tabId - 1];
+            activeBtn.classList.add('active', 'border-borderSubtle', 'bg-surface');
+            activeBtn.classList.remove('border-transparent');
+
+            // Hide all content
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Show active content
+            const activeContent = document.getElementById(`tab-${tabId}`);
+            activeContent.classList.remove('hidden');
+            
+            // Add slight animation class if needed (managed by css display logic here for simplicity)
+        }
+
+        // 4. Mock Terminal Typing Effect
+        const terminalText = [
+            "<span class='text-green-400'>➜</span> <span class='text-blue-300'>~</span> npx create-devlynix-app",
+            "<span class='text-textMuted'>Fetching premium boilerplate...</span>",
+            "<span class='text-green-400'>✔</span> Setup complete.",
+            "<span class='text-textMuted'>Installing dependencies (npm i)...</span>",
+            "<span class='text-green-400'>✔</span> Packages installed.",
+            "<span class='text-green-400'>➜</span> <span class='text-blue-300'>~</span> npm run dev",
+            "<span class='text-yellow-300'>▲</span> Next.js 15.0.0",
+            "<span class='text-textMuted'>- Local:        http://localhost:3000</span>",
+            "<span class='text-primary font-bold'>Ready to build. Ship. Repeat.</span>"
+        ];
+        
+        let i = 0;
+        const typewriterDiv = document.getElementById('typewriter');
+        
+        function typeWriter() {
+            if (i < terminalText.length) {
+                const p = document.createElement('div');
+                p.innerHTML = terminalText[i];
+                p.classList.add('mb-1');
+                
+                // Keep cursor at the end
+                typewriterDiv.innerHTML = typewriterDiv.innerHTML.replace('<span class="cursor"></span>', '');
+                typewriterDiv.appendChild(p);
+                
+                if (i !== terminalText.length - 1) {
+                    typewriterDiv.innerHTML += '<span class="cursor"></span>';
+                }
+
+                let delay = Math.random() * 400 + 200; // Random delay between typing lines
+                if(i === 3) delay = 1200; // Fake delay for installing packages
+                
+                i++;
+                setTimeout(typeWriter, delay);
+            }
+        }
+        
+        // Start typing effect after 1 second
+        setTimeout(typeWriter, 1000);
+        
+    </script>
+</body>
+</html>
